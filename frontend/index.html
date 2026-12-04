@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CollegeBot — AI Multilingual Student Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/src/styles.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-loader">
+        <div class="boot-spinner"></div>
+        <p>Loading CollegeBot...</p>
+      </div>
+    </div>
+
+    <!-- React 18 & Babel Standalone -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Deterministic JSX Module Loader -->
+    <script>
+      (async function bootstrapApp() {
+        const rootEl = document.getElementById("root");
+        if (!window.React || !window.ReactDOM || !window.Babel) {
+          rootEl.innerHTML =
+            '<div style="padding:2rem;font-family:Inter,sans-serif;max-width:520px;margin:4rem auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;">' +
+            '<h2 style="margin-top:0;color:#0f172a;">Unable to load React libraries</h2>' +
+            '<p style="color:#475569;">Please check your internet connection so React and Babel can load from unpkg.com, then refresh the page.</p>' +
+            "</div>";
+          return;
+        }
+
+        window.CollegeBot = window.CollegeBot || {};
+        const files = [
+          "/static/src/utils/audio.js",
+          "/static/src/components/LoginView.jsx",
+          "/static/src/components/Sidebar.jsx",
+          "/static/src/components/TimetableModal.jsx",
+          "/static/src/components/FaqModal.jsx",
+          "/static/src/components/ChatArea.jsx",
+          "/static/src/App.jsx",
+        ];
+
+        try {
+          const sources = await Promise.all(
+            files.map(async (url) => {
+              const res = await fetch(url);
+              if (!res.ok) {
+                throw new Error(`Failed to fetch ${url} (${res.status})`);
+              }
+              return { url, code: await res.text() };
+            })
+          );
+
+          for (const file of sources) {
+            const transformed = file.url.endsWith(".jsx")
+              ? window.Babel.transform(file.code, {
+                  presets: [["react", { runtime: "classic" }]],
+                  filename: file.url,
+                }).code
+              : file.code;
+            const fn = new Function(transformed);
+            fn();
+          }
+        } catch (err) {
+          console.error("Bootstrap error:", err);
+          rootEl.innerHTML =
+            '<div style="padding:2rem;font-family:Inter,sans-serif;max-width:600px;margin:4rem auto;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;color:#991b1b;">' +
+            '<h3 style="margin-top:0;">Application Boot Error</h3>' +
+            "<pre style='white-space:pre-wrap;font-size:0.875rem;'>" +
+            String(err.message || err) +
+            "</pre></div>";
+        }
+      })();
+    </script>
+  </body>
+</html>

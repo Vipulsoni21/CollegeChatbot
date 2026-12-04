@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+requests
+SpeechRecognition
+gTTS
+scikit-learn
+python-dotenv
+python-multipart
+pandas
+pydantic
